@@ -1,4 +1,3 @@
-
 # 1. Create GitHub OIDC Provider
 resource "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
@@ -30,7 +29,7 @@ resource "aws_iam_role" "github_actions" {
         }
 
         StringLike = {
-          "token.actions.githubusercontent.com:sub" = "repo:anilsm8664/devops-eks-challenge:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub" = "repo:anilsm8664@337565686/devops-eks-challenge@1491678372:ref:refs/heads/main"
         }
       }
     }]
