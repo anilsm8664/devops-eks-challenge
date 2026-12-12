@@ -11,4 +11,6 @@ COPY appointment-service.js .
 
 EXPOSE 3001
 
+USER node
+
 CMD ["npm", "start"]

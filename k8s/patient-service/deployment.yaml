@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: patient-service
+  namespace: devops-app
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: patient-service
+
+  template:
+    metadata:
+      labels:
+        app: patient-service
+
+    spec:
+      containers:
+        - name: patient-service
+          image: 301797307166.dkr.ecr.ap-southeast-2.amazonaws.com/patient-service:v1
+
+          ports:
+            - containerPort: 3000
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 20
+            periodSeconds: 15

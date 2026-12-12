@@ -1,57 +1,60 @@
-Sample Microservices Code
-This document contains the sample code for the two microservices you'll be working with during the hackathon: Patient Service and Appointment Service.
+# AWS EKS DevOps Challenge
 
-DevOps Use Case: Deploy a Containerized App to Kubernetes via GitHub Actions
+## 1. Project Overview
 
-Problem Statement: -
+This project demonstrates containerization, Infrastructure as Code, CI/CD automation and Kubernetes deployment using AWS.
 
-Modern application teams need a reliable and automated way to deploy containerized applications to Kubernetes whenever new code changes are pushed. Manual deployments are error-prone, time-consuming, and lack consistency across environments. Additionally, teams require integration with CI/CD pipelines to ensure:
+The application consists of two Node.js microservices:
 
-•	Automated builds and deployments
+- Patient Service
+- Appointment Service
 
-•	Version-controlled infrastructure
+## 2. Technologies Used
 
-•	Faster release cycles
+- AWS: VPC, EC2, EKS, ECR, IAM, S3
+- Terraform: Infrastructure provisioning
+- Docker: Application containerization
+- Kubernetes: Application orchestration
+- GitHub Actions: CI/CD automation
+- CloudWatch: Monitoring and logging
+- Splunk and Dynatrace: Monitoring integration
 
-•	Reduced human intervention
+## 3. Architecture
 
-•	Build a Docker image
+Developer → GitHub → GitHub Actions → Docker Build → Amazon ECR → Amazon EKS → Kubernetes Services → Applications
 
-•	Scan vulnerabilities using SonarQube.
+Terraform provisions the AWS infrastructure. S3 stores Terraform state, with state locking configured for collaboration.
 
-•	Push it to a container registry (e.g., Docker Hub or GitHub Container Registry)
+## 4. Microservices
 
-•	Deploy the updated image to a Kubernetes cluster (Minikube or cloud)
+### Patient Service
+Node.js application providing patient-related endpoints.
 
-Prerequisites: -
+### Appointment Service
+Node.js application providing appointment-related endpoints.
 
-•	Kubernetes cluster (Minikube or  AKS)
+## 5. Terraform Environments
 
-•	kubectl configured
+- Dev
+- Staging
+- Production
 
-•	Container registry credentials (Docker Hub or GHCR)
+Terraform provisions the VPC, subnets, IAM roles and EKS infrastructure.
 
-•	GitHub repository with your app code
+## 6. CI/CD Pipeline
 
+1. Developer pushes code to GitHub.
+2. GitHub Actions builds Docker images.
+3. Images are pushed to Amazon ECR.
+4. Kubernetes manifests are deployed to EKS.
+5. Deployment status is checked.
 
-Test: -
+## 7. Monitoring and Logging
 
-•	Push code to main
+- CloudWatch for AWS and EKS logging.
+- Splunk integration for centralized log analysis.
+- Dynatrace integration for application performance monitoring.
 
-•	GitHub Actions will: 
+## 8. Deployment Status
 
-o	Build & push Docker image
-
-o	Apply Kubernetes manifests
-
-
-Outcome: - 
-
-Fully automated deployment pipeline triggered by code changes.
-
-Consistent and secure deployments to Kubernetes.
-
-Improved developer productivity and faster time-to-market.
-
-Follow security best practices.
-
+Infrastructure provisioning and application deployment will be documented after deployment and testing are completed.

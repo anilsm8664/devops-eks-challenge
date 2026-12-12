@@ -1,15 +1,33 @@
-# Node.js
-node_modules/
-.env
-*.log
-npm-debug.log*
-
+@'
 # Terraform
-.terraform/
+**/.terraform/*
 *.tfstate
 *.tfstate.*
 *.tfplan
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
 
-# Operating system
-Thumbs.db
+# Keep Terraform dependency lock files in Git
+# Do not ignore .terraform.lock.hcl
+
+# AWS credentials
+.aws/
+credentials
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and OS files
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
+'@ | Set-Content .gitignore

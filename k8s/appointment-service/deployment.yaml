@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: appointment-service
+  namespace: devops-app
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: appointment-service
+
+  template:
+    metadata:
+      labels:
+        app: appointment-service
+
+    spec:
+      containers:
+        - name: appointment-service
+          image: 301797307166.dkr.ecr.ap-southeast-2.amazonaws.com/appointment-service:v1
+
+          ports:
+            - containerPort: 3001
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 20
+            periodSeconds: 15

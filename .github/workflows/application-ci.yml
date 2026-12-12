@@ -1,0 +1,73 @@
+
+name: Application CI/CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "patient-service/**"
+      - "appointment-service/**"
+      - "k8s/**"
+      - ".github/workflows/application-ci.yml"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ap-southeast-2
+  AWS_ACCOUNT_ID: "301797307166"
+  ECR_REGISTRY: 301797307166.dkr.ecr.ap-southeast-2.amazonaws.com
+  EKS_CLUSTER_NAME: devops-eks-cluster
+
+jobs:
+  build-and-deploy:
+    name: Build, Push and Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push Patient Service
+        run: |
+          docker build -t patient-service:${GITHUB_SHA} ./patient-service
+          docker tag patient-service:${GITHUB_SHA} $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/patient-service:${GITHUB_SHA}
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/patient-service:${GITHUB_SHA}
+
+      - name: Build and push Appointment Service
+        run: |
+          docker build -t appointment-service:${GITHUB_SHA} ./appointment-service
+          docker tag appointment-service:${GITHUB_SHA} $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/appointment-service:${GITHUB_SHA}
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/appointment-service:${GITHUB_SHA}
+
+      - name: Configure kubectl
+        run: |
+          aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER_NAME
+
+      - name: Deploy Kubernetes manifests
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+          kubectl apply -f k8s/patient-service/
+          kubectl apply -f k8s/appointment-service/
+
+      - name: Update application images
+        run: |
+          kubectl set image deployment/patient-service patient-service=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/patient-service:${GITHUB_SHA} -n devops-app
+          kubectl set image deployment/appointment-service appointment-service=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/appointment-service:${GITHUB_SHA} -n devops-app
+
+      - name: Check deployment
+        run: |
+          kubectl rollout status deployment/patient-service -n devops-app
+          kubectl rollout status deployment/appointment-service -n devops-app
+          kubectl get pods -n devops-app
