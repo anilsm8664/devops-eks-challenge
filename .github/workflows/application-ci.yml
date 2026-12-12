@@ -34,7 +34,8 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
+          aws-region: ap-southeast-2
+          audience: sts.amazonaws.com
 
       - name: Login to Amazon ECR
         uses: aws-actions/amazon-ecr-login@v2
@@ -60,6 +61,7 @@ jobs:
           kubectl apply -f k8s/namespace.yaml
           kubectl apply -f k8s/patient-service/
           kubectl apply -f k8s/appointment-service/
+          kubectl apply -f k8s/ingress.yaml
 
       - name: Update application images
         run: |
